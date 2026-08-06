@@ -40,4 +40,7 @@ logging:
 app:
   jwt:
     secret: cUnSecretTresLongEtAleatoirePourLeProjetKeepInTouchISI2026MinimumBits
-    expiration-ms: 86400000   # 24 heures
+    expiration-ms: 86400000
+  groq:
+    api-key: ${GROQ_API_KEY}
+    model: llama-3.3-70b-versatile
