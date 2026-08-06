@@ -1,63 +1,72 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import BottomNav from '../components/BottomNav'
 import '../components/AppLayout.css'
-
-/* ---- Mock data ---- */
-const NOTIFS = [
-  {
-    id: 1, unread: true,
-    icon: '🎂', iconBg: '#fff0ec',
-    title: "Anniversaire d'Anna Lopez",
-    desc: "L'anniversaire d'Anna Lopez est dans 2 jours. Envoyez un message dès maintenant !",
-    time: "Il y a 10 min",
-  },
-  {
-    id: 2, unread: true,
-    icon: '⏰', iconBg: '#fff5e6',
-    title: "Temps de recontacter David Cho",
-    desc: "Vous n'avez pas parlé à David Cho depuis 24 jours. Donnez de vos nouvelles !",
-    time: "Il y a 1 h",
-  },
-  {
-    id: 3, unread: true,
-    icon: '💬', iconBg: '#ecfdf5',
-    title: "Rappel : Sarah Jenkins",
-    desc: "Sarah Jenkins attend peut-être de vos nouvelles. Pourquoi ne pas envoyer un message ?",
-    time: "Il y a 3 h",
-  },
-  {
-    id: 4, unread: false,
-    icon: '🔔', iconBg: '#f0e8f3',
-    title: "Résumé hebdomadaire",
-    desc: "Cette semaine : 3 contacts à recontacter, 1 anniversaire à venir.",
-    time: "Hier",
-  },
-  {
-    id: 5, unread: false,
-    icon: '✅', iconBg: '#e8f3ec',
-    title: "Contact mis à jour",
-    desc: "Vous avez marqué Marcus Vance comme contacté. Bon travail !",
-    time: "Il y a 2 j",
-  },
-  {
-    id: 6, unread: false,
-    icon: '🎂', iconBg: '#fff0ec',
-    title: "Anniversaire passé — Thomas Lefebvre",
-    desc: "L'anniversaire de Thomas était hier. Il n'est pas trop tard pour lui écrire.",
-    time: "Il y a 3 j",
-  },
-]
+import { getStoredContacts, getUser, getNotifications } from '../services/api'
 
 export default function NotificationsPage() {
-  const [notifs, setNotifs] = useState(NOTIFS)
-  const unreadCount = notifs.filter(n => n.unread).length
+  const user = getUser()
+  const contacts = getStoredContacts()
+
+  // Générer des notifications basées sur les contacts réels de l'utilisateur
+  const [notifs, setNotifs] = useState(() => {
+    const list = []
+
+    if (contacts.length === 0) {
+      list.push({
+        id: 'welcome',
+        unread: true,
+        icon: '👋',
+        iconBg: '#fff0ec',
+        title: `Bienvenue ${user?.name ? user.name.split(' ')[0] : ''} !`,
+        desc: "Commencez par ajouter vos proches depuis l'onglet Contacts pour recevoir des rappels personnalisés.",
+        time: "À l'instant",
+      })
+    } else {
+      contacts.forEach((c) => {
+        if (c.birthday) {
+          list.push({
+            id: `bday-${c.id}`,
+            unread: true,
+            icon: '🎂',
+            iconBg: '#fff0ec',
+            title: `Anniversaire — ${c.name}`,
+            desc: `N'oubliez pas de fêter l'anniversaire de ${c.name} le ${c.birthday} !`,
+            time: "Rappel automatique",
+          })
+        }
+        list.push({
+          id: `reminder-${c.id}`,
+          unread: true,
+          icon: '⏰',
+          iconBg: '#fff5e6',
+          title: `Rappel : Recontacter ${c.name}`,
+          desc: `Fréquence souhaitée : ${c.freq || 'Chaque semaine'}. Pensez à lui envoyer un message !`,
+          time: "Actif",
+        })
+      })
+    }
+
+    return list
+  })
+
+  useEffect(() => {
+    getNotifications()
+      .then((data) => {
+        if (data && Array.isArray(data) && data.length > 0) {
+          setNotifs(data)
+        }
+      })
+      .catch(() => {})
+  }, [])
+
+  const unreadCount = notifs.filter((n) => n.unread).length
 
   function markAllRead() {
-    setNotifs(n => n.map(x => ({ ...x, unread: false })))
+    setNotifs((n) => n.map((x) => ({ ...x, unread: false })))
   }
 
   function markRead(id) {
-    setNotifs(n => n.map(x => x.id === id ? { ...x, unread: false } : x))
+    setNotifs((n) => n.map((x) => (x.id === id ? { ...x, unread: false } : x)))
   }
 
   return (
@@ -66,10 +75,10 @@ export default function NotificationsPage() {
         {/* Header */}
         <div className="page-header">
           <div>
-            <h1 className="page-header-title">Alertes</h1>
+            <h1 className="page-header-title">Alertes 🔔</h1>
             {unreadCount > 0 && (
               <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
-                {unreadCount} non lue{unreadCount > 1 ? 's' : ''}
+                {unreadCount} notification{unreadCount > 1 ? 's' : ''} non lue{unreadCount > 1 ? 's' : ''}
               </p>
             )}
           </div>
@@ -89,13 +98,13 @@ export default function NotificationsPage() {
 
         <div className="page-content" style={{ gap: 12 }}>
           {/* Unread section */}
-          {notifs.some(n => n.unread) && (
+          {notifs.some((n) => n.unread) && (
             <section>
               <div className="section-header">
                 <h2 className="section-title">Nouvelles</h2>
               </div>
               <div className="card">
-                {notifs.filter(n => n.unread).map((n, i, arr) => (
+                {notifs.filter((n) => n.unread).map((n, i, arr) => (
                   <div
                     key={n.id}
                     id={`notif-${n.id}`}
@@ -120,13 +129,13 @@ export default function NotificationsPage() {
           )}
 
           {/* Read section */}
-          {notifs.some(n => !n.unread) && (
+          {notifs.some((n) => !n.unread) && (
             <section>
               <div className="section-header">
                 <h2 className="section-title">Précédentes</h2>
               </div>
               <div className="card">
-                {notifs.filter(n => !n.unread).map((n, i, arr) => (
+                {notifs.filter((n) => !n.unread).map((n, i, arr) => (
                   <div
                     key={n.id}
                     id={`notif-read-${n.id}`}
@@ -145,10 +154,12 @@ export default function NotificationsPage() {
             </section>
           )}
 
-          {unreadCount === 0 && notifs.every(n => !n.unread) && notifs.length === 0 && (
+          {notifs.length === 0 && (
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, paddingTop: 60 }}>
               <span style={{ fontSize: 48 }}>🔔</span>
-              <p style={{ margin: 0, fontSize: 15, color: 'var(--text-secondary)', textAlign: 'center' }}>Aucune notification pour le moment</p>
+              <p style={{ margin: 0, fontSize: 15, color: 'var(--text-secondary)', textAlign: 'center' }}>
+                Aucune notification pour le moment
+              </p>
             </div>
           )}
         </div>
