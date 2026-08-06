@@ -16,6 +16,14 @@ const ContactsIcon = () => (
   </svg>
 )
 
+const AIIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1a7 7 0 0 1-7 7H8a7 7 0 0 1-7-7H0a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73A2 2 0 0 1 10 4a2 2 0 0 1 2-2z"/>
+    <circle cx="8.5" cy="14.5" r="1.5"/>
+    <circle cx="15.5" cy="14.5" r="1.5"/>
+  </svg>
+)
+
 const BellIcon = ({ badge }) => (
   <span style={{ position: 'relative', display: 'inline-flex' }}>
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -34,21 +42,27 @@ const SettingsIcon = () => (
 )
 
 export default function BottomNav({ notifCount = 0 }) {
+  const navClass = ({ isActive }) => 'nav-item' + (isActive ? ' active' : '')
+
   return (
     <nav className="bottom-nav">
-      <NavLink to="/dashboard" className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}>
+      <NavLink to="/dashboard" className={navClass}>
         <HomeIcon />
         <span>Accueil</span>
       </NavLink>
-      <NavLink to="/contacts" className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}>
+      <NavLink to="/contacts" className={navClass}>
         <ContactsIcon />
         <span>Contacts</span>
       </NavLink>
-      <NavLink to="/notifications" className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}>
+      <NavLink to="/ai" className={navClass}>
+        <span style={{ fontSize: 22, lineHeight: 1 }}>✨</span>
+        <span>IA</span>
+      </NavLink>
+      <NavLink to="/notifications" className={navClass}>
         <BellIcon badge={notifCount} />
         <span>Alertes</span>
       </NavLink>
-      <NavLink to="/settings" className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}>
+      <NavLink to="/settings" className={navClass}>
         <SettingsIcon />
         <span>Réglages</span>
       </NavLink>

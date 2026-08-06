@@ -6,6 +6,7 @@ import DashboardPage from './pages/DashboardPage'
 import ContactsPage from './pages/ContactsPage'
 import NotificationsPage from './pages/NotificationsPage'
 import SettingsPage from './pages/SettingsPage'
+import AISuggestionsPage from './pages/AISuggestionsPage'
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
       <Route path="/dashboard" element={<DashboardPage />} />
       <Route path="/contacts" element={<ContactsPage />} />
       <Route path="/notifications" element={<NotificationsPage />} />
+      <Route path="/ai" element={<AISuggestionsPage />} />
       <Route path="/settings" element={<SettingsPage />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />

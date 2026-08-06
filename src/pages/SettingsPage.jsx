@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import BottomNav from '../components/BottomNav'
 import '../components/AppLayout.css'
 import { getUser, removeToken } from '../services/api'
+import { useTheme } from '../contexts/ThemeContext'
 
 function Toggle({ checked, onChange, id }) {
   return (
@@ -21,9 +22,11 @@ const ChevronRight = () => (
 
 export default function SettingsPage() {
   const navigate = useNavigate()
-  const [notifBirthdays, setNotifBirthdays]   = useState(true)
-  const [notifReminders, setNotifReminders]   = useState(true)
-  const [notifWeekly,    setNotifWeekly]      = useState(false)
+  const { dark, toggle: toggleTheme } = useTheme()
+
+  const [notifBirthdays, setNotifBirthdays] = useState(true)
+  const [notifReminders, setNotifReminders] = useState(true)
+  const [notifWeekly,    setNotifWeekly]    = useState(false)
 
   const storedUser = getUser()
   const userName = storedUser?.name || 'Mon Compte'
@@ -51,14 +54,11 @@ export default function SettingsPage() {
         <div className="page-content">
           {/* Profile card */}
           <div className="card" style={{ padding: '20px 16px', display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div
-              className="avatar"
-              style={{ width: 56, height: 56, background: '#fff0ec', fontSize: 20 }}
-            >
+            <div className="avatar" style={{ width: 56, height: 56, background: 'var(--primary-soft-bg)', fontSize: 20 }}>
               <span className="avatar-initials">{initials}</span>
             </div>
             <div style={{ flex: 1 }}>
-              <p style={{ margin: 0, fontWeight: 700, fontSize: 16 }}>{userName}</p>
+              <p style={{ margin: 0, fontWeight: 700, fontSize: 16, color: 'var(--text)' }}>{userName}</p>
               <p style={{ margin: '3px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>{userEmail}</p>
             </div>
           </div>
@@ -84,6 +84,27 @@ export default function SettingsPage() {
             </div>
           </section>
 
+          {/* Appearance section */}
+          <section>
+            <div className="section-header">
+              <h2 className="section-title">Apparence</h2>
+            </div>
+            <div className="card">
+              <div className="setting-row">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span style={{ fontSize: 20 }}>{dark ? '🌙' : '☀️'}</span>
+                  <div>
+                    <span className="setting-label">Thème sombre</span>
+                    <p style={{ margin: 0, fontSize: 11.5, color: 'var(--text-secondary)' }}>
+                      {dark ? 'Mode nuit activé' : 'Mode clair activé'}
+                    </p>
+                  </div>
+                </div>
+                <Toggle id="toggle-dark-mode" checked={dark} onChange={toggleTheme} />
+              </div>
+            </div>
+          </section>
+
           {/* Preferences section */}
           <section>
             <div className="section-header">
@@ -91,9 +112,8 @@ export default function SettingsPage() {
             </div>
             <div className="card">
               {[
-                { label: 'Langue',        value: 'Français',    id: 'pref-language' },
+                { label: 'Langue',              value: 'Français',   id: 'pref-language' },
                 { label: 'Fréquence par défaut', value: '1 semaine', id: 'pref-frequency' },
-                { label: 'Thème',         value: 'Clair',       id: 'pref-theme' },
               ].map(row => (
                 <div key={row.id} id={row.id} className="setting-row" style={{ cursor: 'pointer' }}>
                   <span className="setting-label">{row.label}</span>
@@ -112,11 +132,7 @@ export default function SettingsPage() {
               <h2 className="section-title">Compte</h2>
             </div>
             <div className="card">
-              <div
-                id="account-privacy"
-                className="setting-row"
-                style={{ cursor: 'pointer' }}
-              >
+              <div id="account-privacy" className="setting-row" style={{ cursor: 'pointer' }}>
                 <span className="setting-label">Confidentialité</span>
                 <span style={{ color: 'var(--placeholder)' }}><ChevronRight /></span>
               </div>

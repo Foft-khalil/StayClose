@@ -5,13 +5,14 @@
   transform: translateX(-50%);
   width: 100%;
   max-width: 430px;
-  background: #fff;
+  background: var(--nav-bg);
   border-top: 1px solid var(--border);
   display: flex;
   justify-content: space-around;
   align-items: center;
   padding: 10px 0 20px;
   z-index: 100;
+  transition: background 0.25s ease;
 }
 
 .nav-item {
@@ -120,10 +121,11 @@
 
 /* Cards */
 .card {
-  background: #fff;
+  background: var(--card-bg);
   border-radius: 16px;
   border: 1px solid var(--border);
   overflow: hidden;
+  transition: background 0.25s ease, border-color 0.25s ease;
 }
 
 /* Avatar */
@@ -241,8 +243,8 @@
 }
 
 .notif-item:last-child { border-bottom: none; }
-.notif-item:hover { background: #faf9f8; }
-.notif-item.unread { background: #fff8f7; }
+.notif-item:hover { background: var(--primary-soft-bg); }
+.notif-item.unread { background: var(--primary-soft-bg); }
 
 .notif-icon {
   width: 36px;
