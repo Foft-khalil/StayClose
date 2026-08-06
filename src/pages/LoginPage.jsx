@@ -5,7 +5,7 @@ import PasswordField from '../components/PasswordField'
 import { GoogleIcon, AppleIcon } from '../components/SocialIcons'
 import '../components/Screen.css'
 import '../components/FormControls.css'
-import { login } from '../services/api'
+import { login, saveUser } from '../services/api'
 
 function LoginPage() {
   const [email, setEmail] = useState('')

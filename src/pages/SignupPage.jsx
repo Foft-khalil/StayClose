@@ -4,7 +4,7 @@ import Logo from '../components/Logo'
 import PasswordField from '../components/PasswordField'
 import '../components/Screen.css'
 import '../components/FormControls.css'
-import { register } from '../services/api'
+import { register, saveUser } from '../services/api'
 
 function SignupPage() {
   const [firstName, setFirstName] = useState('')
