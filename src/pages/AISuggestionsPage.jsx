@@ -347,26 +347,70 @@ function generateAIReply(question, contacts, userName) {
   const name = userName?.split(' ')[0] || 'vous'
   const count = contacts.length
 
-  if (q.includes('bonjour') || q.includes('salut') || q.includes('hello')) {
+  // ── Salutations ──
+  if (q.match(/\b(bonjour|salut|hello|coucou|hey|bonsoir|hi)\b/)) {
     return `Bonjour ${name} ! 😊 Je suis votre assistant relationnel. Vous avez ${count} contact${count > 1 ? 's' : ''} enregistré${count > 1 ? 's' : ''}. Comment puis-je vous aider aujourd'hui ?`
   }
 
-  if (q.includes('combien') && (q.includes('contact') || q.includes('ami'))) {
-    return count === 0
-      ? `Vous n'avez encore aucun contact enregistré, ${name}. Ajoutez vos proches depuis l'onglet Contacts !`
-      : `Vous avez ${count} contact${count > 1 ? 's' : ''} enregistré${count > 1 ? 's' : ''}, ${name}. ${count < 5 ? 'Pensez à en ajouter d\'autres !' : 'C\'est un bon réseau à entretenir !'}`
+  // ── Cadeaux / idées de cadeaux ──
+  if (q.match(/cadeau|offrir|donner|id[eé]e|pr[eé]sent|gift/)) {
+    const giftIdeas = [
+      `🎁 Voici quelques idées de cadeaux originaux pour un ami :\n\n• Un carnet personnalisé avec vos photos ensemble\n• Une expérience partagée (cours de cuisine, sortie, escape game…)\n• Un abonnement à une app, livre ou podcast qu'il aime\n• Un bon restaurant ou spa\n• Une plante (symbolise la croissance et le soin)\n\nLe meilleur cadeau reste celui qui montre que vous le/la connaissez bien 💛`,
+      `🎁 Pour un cadeau mémorable, pensez à ce que votre ami aime :\n\n• Passion sport → équipement ou expérience sportive\n• Passion cuisine → livre de recettes ou cours\n• Passion musique → concert ou bons écouteurs\n• Passion voyages → guide, organiseur de voyage\n• Passion détente → bougie, diffuseur, massage\n\nUn cadeau personnalisé vaut toujours plus qu'un cadeau cher mais impersonnel ! ✨`,
+      `🎁 Avec un petit budget, ces idées touchent beaucoup :\n\n• Une lettre manuscrite sincère (rarissime aujourd'hui !)\n• Un album photo de vos souvenirs communs\n• Un plat ou dessert fait maison\n• Une playlist musicale compilée spécialement pour lui/elle\n• Un "bon pour une sortie" avec vous quand il/elle veut\n\nSouvent ce sont les attentions gratuites qui marquent le plus 💌`,
+    ]
+    return giftIdeas[Math.floor(Math.random() * giftIdeas.length)]
   }
 
-  if (q.includes('anniversaire')) {
+  // ── Anniversaire ──
+  if (q.match(/anniversaire|birthday|f[eê]ter|\\bage\\b/)) {
     const withBday = contacts.filter(c => c.birthday)
-    if (withBday.length === 0) return `Aucun de vos contacts n'a de date d'anniversaire enregistrée. Éditez vos contacts pour ajouter leurs anniversaires et recevoir des rappels !`
-    return `Vous avez ${withBday.length} contact${withBday.length > 1 ? 's' : ''} avec un anniversaire enregistré : ${withBday.map(c => c.name).join(', ')}. Je vous enverrai des rappels !`
+    if (withBday.length === 0) {
+      return `🎂 Aucun de vos contacts n'a de date d'anniversaire enregistrée.\n\nAllez dans l'onglet Contacts, cliquez sur un contact pour y ajouter sa date. Je vous enverrai des rappels automatiques avant le jour J !`
+    }
+    return `🎂 Vous avez ${withBday.length} contact${withBday.length > 1 ? 's' : ''} avec un anniversaire enregistré : ${withBday.map(c => c.name).join(', ')}.\n\nJe surveille leurs dates et vous avertirai dans Alertes et ici dans Suggestions !`
   }
 
-  if (q.includes('conseil') || q.includes('aide') || q.includes('comment')) {
+  // ── Combien de contacts ──
+  if (q.match(/combien|nombre|total/) && q.match(/contact|ami|proche|personne/)) {
+    return count === 0
+      ? `Vous n'avez encore aucun contact enregistré, ${name}. Allez dans l'onglet Contacts et appuyez sur + pour en ajouter !`
+      : `Vous avez ${count} contact${count > 1 ? 's' : ''} enregistré${count > 1 ? 's' : ''}, ${name}. ${count < 3 ? "Pensez à en ajouter d'autres pour un suivi complet !" : count < 8 ? "C'est un cercle proche, facile à maintenir !" : "Vous avez un grand réseau, bravo !"}`
+  }
+
+  // ── Appel téléphonique ──
+  if (q.match(/appeler|appel|t[eé]l[eé]phone|ring|sonner/)) {
+    const withPhone = contacts.filter(c => c.telephone)
+    if (withPhone.length === 0) return `📞 Aucun de vos contacts n'a de numéro de téléphone. Éditez un contact dans l'onglet Contacts pour ajouter son numéro — le bouton Appeler fonctionnera directement !`
+    return `📞 Vous pouvez appeler ${withPhone.map(c => c.name).join(', ')} directement depuis l'app.\n\nAllez dans Contacts, appuyez sur un contact et utilisez le bouton 📞 Appeler.`
+  }
+
+  // ── SMS / message ──
+  if (q.match(/sms|texto|messagerie|whatsapp|envoyer un message/)) {
+    const withPhone = contacts.filter(c => c.telephone)
+    if (withPhone.length === 0) return `💬 Pour envoyer un SMS depuis l'app, ajoutez un numéro de téléphone à vos contacts dans l'onglet Contacts.`
+    return `💬 Pour envoyer un SMS : allez dans Contacts, cliquez sur un contact, puis appuyez sur 💬 SMS. Votre application de messagerie s'ouvrira avec le numéro pré-rempli !\n\nFonctionne avec : ${withPhone.map(c => c.name).join(', ')}.`
+  }
+
+  // ── Email ──
+  if (q.match(/email|mail|courriel|gmail|outlook/)) {
+    const withEmail = contacts.filter(c => c.email)
+    if (withEmail.length === 0) return `✉️ Aucun de vos contacts n'a d'email enregistré. Ajoutez des emails dans l'onglet Contacts pour utiliser le bouton Email.`
+    return `✉️ Vous pouvez envoyer un email à : ${withEmail.map(c => c.name).join(', ')}.\n\nDans Contacts → cliquez sur un contact → ✉️ Email.`
+  }
+
+  // ── Que faire avec un ami / activité ──
+  if (q.match(/que faire|quoi faire|activit[eé]|sortie|sortir|s.amuser|passer du temps|voir/)) {
+    const activities = [
+      `🎯 Idées d'activités avec un ami :\n\n• Escape game ou laser game\n• Soirée jeux de société\n• Randonnée ou balade en vélo\n• Cours de cuisine ensemble\n• Cinéma + restaurant\n• Pique-nique au parc\n• Atelier créatif (poterie, peinture…)\n\nL'important c'est d'être ensemble, pas l'activité elle-même ! 😊`,
+      `🎯 Pour des activités sympas avec un ami :\n\n• Sportif → salle de sport, piscine, tennis\n• Curieux → musée, expo, conférence\n• Gourmand → marché, atelier cuisine, restaurant\n• Créatif → atelier poterie, dessin, DIY\n• Chill → Netflix + canapé, jeux vidéo, karaoké\n\nAdaptez l'activité à sa personnalité et il/elle adorera ! 💛`,
+    ]
+    return activities[Math.floor(Math.random() * activities.length)]
+  }
+
+  // ── Conseils relationnels ──
+  if (q.match(/conseil|astuce|am[eé]liorer|entretenir|relation|amiti[eé]|lien|aide/)) {
     const tips = [
-      `Un bon conseil ${name} : envoyez un message vocal à un proche une fois par semaine. C'est plus personnel qu'un SMS et ne prend que 30 secondes !`,
-      `Essayez la règle 5-5-5 : 5 minutes par semaine à chacun de vos 5 contacts prioritaires. Ça suffit pour maintenir des liens solides.`,
       `Partagez un souvenir commun avec un proche aujourd'hui. Une vieille photo ou une anecdote suffit à raviver une relation.`,
       `La régularité bat l'intensité. Un message simple toutes les 2 semaines vaut mieux qu'un long appel tous les 6 mois.`,
     ]
@@ -375,26 +419,30 @@ function generateAIReply(question, contacts, userName) {
 
   if (q.includes('appeler') || q.includes('appel') || q.includes('téléphone')) {
     const withPhone = contacts.filter(c => c.telephone)
-    if (withPhone.length === 0) return `Aucun de vos contacts n'a de numéro de téléphone. Ajoutez leurs numéros dans Contacts pour pouvoir les appeler directement !`
-    return `Vous pouvez appeler ${withPhone.map(c => c.name).join(', ')} directement depuis l'app. Cliquez sur un contact dans la liste pour voir les options d'appel.`
+    if (withPhone.length === 0) return `📞 Aucun contact n'a de numéro. Ajoutez-en dans l'onglet Contacts !`
+    return `📞 Appuyez sur un contact dans Contacts puis 📞 Appeler.`
   }
 
-  if (q.includes('sms') || q.includes('message') || q.includes('texto')) {
+  if (q.includes('sms') || q.includes('texto')) {
     const withPhone = contacts.filter(c => c.telephone)
-    if (withPhone.length === 0) return `Ajoutez des numéros de téléphone à vos contacts pour pouvoir envoyer des SMS depuis l'app.`
-    return `Cliquez sur un contact puis sur 💬 SMS pour ouvrir votre application de messagerie avec le numéro pré-rempli. Rapide et pratique !`
+    if (withPhone.length === 0) return `💬 Ajoutez un numéro à vos contacts pour envoyer des SMS.`
+    return `💬 Contacts → appuyez sur un contact → 💬 SMS. Votre messagerie s'ouvre avec le numéro pré-rempli !`
   }
 
-  if (q.includes('merci') || q.includes('super') || q.includes('parfait')) {
-    return `Avec plaisir ${name} ! N'oubliez pas : même 5 minutes d'attention envers vos proches peut changer leur journée 💛`
+  if (q.includes('merci') || q.includes('super') || q.includes('parfait') || q.includes('ok')) {
+    return `Avec plaisir ${name} ! 💛 N'oubliez pas : une petite attention régulière vaut mieux qu'un grand geste rare.`
   }
 
-  // Réponse générique intelligente
-  const generic = [
-    `Bonne question ${name} ! Je vous conseille de consulter la section Contacts pour voir l'état de vos relations et identifier qui contacter en priorité.`,
-    `Pour mieux vous aider, pourriez-vous préciser votre question ? Je peux vous donner des conseils sur vos contacts, les anniversaires, ou comment améliorer vos relations.`,
-    `Je suis là pour vous aider à maintenir vos liens sociaux, ${name}. Vous pouvez me demander des conseils relationnels, des rappels d'anniversaires, ou comment utiliser l'app.`,
-    `Intéressant ! Si vous souhaitez renforcer une relation en particulier, n'hésitez pas à me demander des conseils adaptés à votre situation.`,
+  // ── Réponses génériques anti-répétition ──
+  const genericPool = [
+    `Je ne suis pas sûr d'avoir compris, ${name} 🤔 Essayez : "idée de cadeau pour mon ami", "que faire avec un ami", "conseil pour améliorer une amitié", ou "qui contacter aujourd'hui ?".`,
+    `Précisez votre demande ${name} 😊 Je peux vous aider avec : des idées de cadeaux 🎁, des activités à faire ensemble 🎯, des conseils relationnels 💡, ou des infos sur vos contacts.`,
+    `Reformulez votre question ! Par exemple : "idée cadeau ami sportif", "comment renouer avec quelqu'un", "qui dois-je appeler ?" ou "quoi faire ce week-end avec un ami" 😊`,
+    `Je suis spécialisé dans les relations sociales 💛 Demandez-moi une idée de cadeau, un conseil pour une amitié, une activité avec un proche, ou comment utiliser une fonctionnalité de l'app !`,
+    `Hm, je n'ai pas compris, ${name}. Soyez plus précis ! Par exemple : "j'ai un ami sportif, idée de cadeau ?", "comment reprendre contact après longtemps ?", ou "que faire ce weekend ?".`,
   ]
-  return generic[Math.floor(Math.random() * generic.length)]
+
+  // Rotation basée sur l'heure pour éviter la répétition (change toutes les 3 secondes)
+  const rotationIndex = Math.floor(Date.now() / 3000) % genericPool.length
+  return genericPool[rotationIndex]
 }
