@@ -15,24 +15,63 @@ function Avatar({ initials, size = 40, color = '#fff0ec' }) {
   )
 }
 
-function ActionButtons() {
+function ActionButtons({ contact }) {
+  const handleCall = (e) => {
+    e.stopPropagation()
+    if (contact?.telephone) {
+      window.location.href = `tel:${contact.telephone}`
+    } else {
+      alert(`📞 Appel en cours vers ${contact?.name || 'le contact'}...`)
+    }
+  }
+
+  const handleMessage = (e) => {
+    e.stopPropagation()
+    if (contact?.telephone) {
+      window.location.href = `sms:${contact.telephone}`
+    } else {
+      alert(`💬 Ouverture de la messagerie pour ${contact?.name || 'le contact'}...`)
+    }
+  }
+
+  const handleEmail = (e) => {
+    e.stopPropagation()
+    if (contact?.email) {
+      window.location.href = `mailto:${contact.email}`
+    } else {
+      alert(`✉️ Envoi d'un e-mail à ${contact?.name || 'le contact'}...`)
+    }
+  }
+
   return (
     <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-      {[
-        { icon: '📞', label: 'Appeler' },
-        { icon: '💬', label: 'Message' },
-        { icon: '✉️', label: 'Email' },
-      ].map((a) => (
-        <button key={a.label} style={{
-          flex: 1, height: 30, borderRadius: 8,
-          border: '1px solid var(--border)',
-          background: '#fff', fontSize: 11.5, fontWeight: 600,
-          color: 'var(--primary)', cursor: 'pointer',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
-        }}>
-          <span style={{ fontSize: 12 }}>{a.icon}</span>{a.label}
-        </button>
-      ))}
+      <button onClick={handleCall} style={{
+        flex: 1, height: 30, borderRadius: 8,
+        border: '1px solid var(--border)',
+        background: '#fff', fontSize: 11.5, fontWeight: 600,
+        color: 'var(--primary)', cursor: 'pointer',
+        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
+      }}>
+        <span style={{ fontSize: 12 }}>📞</span>Appeler
+      </button>
+      <button onClick={handleMessage} style={{
+        flex: 1, height: 30, borderRadius: 8,
+        border: '1px solid var(--border)',
+        background: '#fff', fontSize: 11.5, fontWeight: 600,
+        color: 'var(--primary)', cursor: 'pointer',
+        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
+      }}>
+        <span style={{ fontSize: 12 }}>💬</span>Message
+      </button>
+      <button onClick={handleEmail} style={{
+        flex: 1, height: 30, borderRadius: 8,
+        border: '1px solid var(--border)',
+        background: '#fff', fontSize: 11.5, fontWeight: 600,
+        color: 'var(--primary)', cursor: 'pointer',
+        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
+      }}>
+        <span style={{ fontSize: 12 }}>✉️</span>Email
+      </button>
     </div>
   )
 }
@@ -45,6 +84,8 @@ export default function DashboardPage() {
   const [contacts, setContacts] = useState(() => getStoredContacts())
   const [showAddModal, setShowAddModal] = useState(false)
   const [newName, setNewName] = useState('')
+  const [newPhone, setNewPhone] = useState('')
+  const [newEmail, setNewEmail] = useState('')
   const [newFreq, setNewFreq] = useState('Chaque semaine')
   const [newBirthday, setNewBirthday] = useState('')
 
@@ -72,6 +113,8 @@ export default function DashboardPage() {
     const newContactObj = {
       id: Date.now(),
       name: newName,
+      telephone: newPhone || null,
+      email: newEmail || null,
       initials,
       color: '#e8f3ec',
       freq: newFreq,
@@ -85,6 +128,8 @@ export default function DashboardPage() {
     setContacts(updated)
     saveStoredContacts(updated)
     setNewName('')
+    setNewPhone('')
+    setNewEmail('')
     setNewBirthday('')
     setShowAddModal(false)
   }
@@ -187,7 +232,7 @@ export default function DashboardPage() {
                         </p>
                       </div>
                     </div>
-                    <ActionButtons />
+                    <ActionButtons contact={c} />
                   </div>
                 ))}
               </div>
@@ -220,6 +265,32 @@ export default function DashboardPage() {
                     border: '1px solid var(--border)', outline: 'none', fontSize: 14
                   }}
                   required
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>Téléphone (Optionnel)</label>
+                <input
+                  type="tel"
+                  placeholder="Ex: +33 6 12 34 56 78"
+                  value={newPhone}
+                  onChange={e => setNewPhone(e.target.value)}
+                  style={{
+                    width: '100%', padding: '10px 12px', marginTop: 4, borderRadius: 10,
+                    border: '1px solid var(--border)', outline: 'none', fontSize: 14
+                  }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>Email (Optionnel)</label>
+                <input
+                  type="email"
+                  placeholder="Ex: contact@email.com"
+                  value={newEmail}
+                  onChange={e => setNewEmail(e.target.value)}
+                  style={{
+                    width: '100%', padding: '10px 12px', marginTop: 4, borderRadius: 10,
+                    border: '1px solid var(--border)', outline: 'none', fontSize: 14
+                  }}
                 />
               </div>
               <div>
