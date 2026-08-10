@@ -1,0 +1,33 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    database-platform: org.hibernate.dialect.H2Dialect
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: fake-client-id-for-tests
+            client-secret: fake-client-secret-for-tests
+            scope:
+              - openid
+              - email
+              - profile
+              - https://www.googleapis.com/auth/contacts.readonly
+              - https://www.googleapis.com/auth/gmail.readonly
+
+app:
+  jwt:
+    secret: cUnSecretTresLongEtAleatoirePourLesTestsMinimum256BitsRequisParJWT
+    expiration-ms: 86400000
+  groq:
+    api-key: fake-groq-key-for-tests
+    model: llama-3.3-70b-versatile

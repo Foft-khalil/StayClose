@@ -10,7 +10,7 @@ import lombok.Setter;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "contacts")
+@Table(name = "contacts", uniqueConstraints = @UniqueConstraint(columnNames = {"google_contact_id", "user_id"}))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -44,7 +44,7 @@ public class Contact {
     @Column(name = "date_dernier_echange")
     private LocalDate dateDernierEchange;
 
-    @Column(name = "google_contact_id", unique = true)
+    @Column(name = "google_contact_id")
     private String googleContactId;
 
     @Column(nullable = false)

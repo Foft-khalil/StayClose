@@ -5,12 +5,34 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_DB: keepintouch
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: passer123
+      POSTGRES_USER: keepintouch_user
+      POSTGRES_PASSWORD: keepintouch_pwd
     ports:
       - "5432:5432"
     volumes:
       - keepintouch_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keepintouch_user -d keepintouch"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: .
+    container_name: keepintouch-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/keepintouch
+      SPRING_DATASOURCE_USERNAME: keepintouch_user
+      SPRING_DATASOURCE_PASSWORD: keepintouch_pwd
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      GROQ_API_KEY: ${GROQ_API_KEY}
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   keepintouch_pgdata:

@@ -24,8 +24,8 @@ spring:
       client:
         registration:
           google:
-            client-id: ${GOOGLE_CLIENT_ID}
-            client-secret: ${GOOGLE_CLIENT_SECRET}
+            client-id: ${GOOGLE_CLIENT_ID:client-id-absent-en-dev}
+            client-secret: ${GOOGLE_CLIENT_SECRET:client-secret-absent-en-dev}
             scope:
               - openid
               - email
@@ -42,5 +42,5 @@ app:
     secret: cUnSecretTresLongEtAleatoirePourLeProjetKeepInTouchISI2026MinimumBits
     expiration-ms: 86400000
   groq:
-    api-key: ${GROQ_API_KEY}
+    api-key: ${GROQ_API_KEY:cle-absente-en-dev}
     model: llama-3.3-70b-versatile

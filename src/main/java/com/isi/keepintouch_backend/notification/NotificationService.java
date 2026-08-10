@@ -24,7 +24,7 @@ public class NotificationService {
     public void genererRappelsQuotidiens() {
         log.info("Démarrage de la vérification quotidienne des contacts en retard...");
 
-        List<Contact> contacts = contactRepository.findAll();
+        List<Contact> contacts = contactRepository.findByDateDernierEchangeIsNotNullAndFrequenceContactJoursIsNotNull();
         int nbNotificationsCreees = 0;
 
         for (Contact contact : contacts) {
@@ -62,7 +62,7 @@ public class NotificationService {
 
     // Permet de déclencher manuellement la vérification (utile pour tester sans attendre 8h)
     public int declencherManuellement() {
-        List<Contact> contacts = contactRepository.findAll();
+        List<Contact> contacts = contactRepository.findByDateDernierEchangeIsNotNullAndFrequenceContactJoursIsNotNull();
         int nbNotificationsCreees = 0;
 
         for (Contact contact : contacts) {

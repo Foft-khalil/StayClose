@@ -11,4 +11,8 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
     List<Contact> findByUtilisateur(User utilisateur);
 
     Optional<Contact> findByGoogleContactId(String googleContactId);
+
+    Optional<Contact> findByGoogleContactIdAndUtilisateur(String googleContactId, User utilisateur);
+
+    List<Contact> findByDateDernierEchangeIsNotNullAndFrequenceContactJoursIsNotNull();
 }

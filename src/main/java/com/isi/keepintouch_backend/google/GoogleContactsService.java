@@ -12,6 +12,7 @@ import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 import java.util.Map;
@@ -28,8 +29,8 @@ public class GoogleContactsService {
 
     private static final String PEOPLE_API_URL =
             "https://people.googleapis.com/v1/people/me/connections" +
-                    "?personFields=names,emailAddresses,phoneNumbers,birthdays" +
-                    "&pageSize=100";
+                    "?personFields=names,emailAddresses,phoneNumbers,birthdays";
+    private static final int PAGE_SIZE = 100;
 
     public int syncContacts(OAuth2AuthenticationToken authentication, User utilisateur) {
         OAuth2AuthorizedClient authorizedClient = authorizedClientService.loadAuthorizedClient(
@@ -37,48 +38,68 @@ public class GoogleContactsService {
                 authentication.getName()
         );
 
-        String accessToken = authorizedClient.getAccessToken().getTokenValue();
-
-        RestClient restClient = RestClient.create();
-
-        Map<String, Object> response = restClient.get()
-                .uri(PEOPLE_API_URL)
-                .header("Authorization", "Bearer " + accessToken)
-                .retrieve()
-                .body(Map.class);
-
-        if (response == null || !response.containsKey("connections")) {
-            return 0;
+        if (authorizedClient == null) {
+            throw new IllegalStateException("Aucun client Google autorisé trouvé pour cet utilisateur.");
         }
 
-        List<Map<String, Object>> connections = (List<Map<String, Object>>) response.get("connections");
+        String accessToken = authorizedClient.getAccessToken().getTokenValue();
+        RestClient restClient = RestClient.create();
+
         int nbSynchronises = 0;
+        String pageToken = null;
 
-        for (Map<String, Object> connection : connections) {
-            Contact contact = mapToContact(connection, utilisateur);
-            if (contact != null) {
+        do {
+            String uri = PEOPLE_API_URL + "&pageSize=" + PAGE_SIZE;
+            if (pageToken != null) {
+                uri += "&pageToken=" + pageToken;
+            }
+
+            Map<String, Object> response;
+            try {
+                response = restClient.get()
+                        .uri(uri)
+                        .header("Authorization", "Bearer " + accessToken)
+                        .retrieve()
+                        .body(Map.class);
+            } catch (RestClientException e) {
+                log.error("Échec de la synchronisation des contacts Google : {}", e.getMessage(), e);
+                throw new IllegalStateException("Impossible de récupérer les contacts Google", e);
+            }
+
+            if (response == null || !response.containsKey("connections")) {
+                break;
+            }
+
+            List<Map<String, Object>> connections = (List<Map<String, Object>>) response.get("connections");
+            if (connections == null || connections.isEmpty()) {
+                break;
+            }
+
+            for (Map<String, Object> connection : connections) {
+                Contact contact = mapToContact(connection, utilisateur);
+                if (contact == null) {
+                    continue;
+                }
+
+                List<GmailService.EchangeGmail> echanges = List.of();
                 if (contact.getEmail() != null) {
-                    // Récupère jusqu'à 5 échanges récents
-                    List<GmailService.EchangeGmail> echanges =
-                            gmailService.findRecentExchanges(accessToken, contact.getEmail(), 5);
-
+                    echanges = gmailService.findRecentExchanges(accessToken, contact.getEmail(), 5);
                     if (!echanges.isEmpty()) {
-                        // Le premier de la liste est le plus récent (Gmail trie par défaut du plus récent)
                         contact.setDateDernierEchange(echanges.get(0).date());
                     }
+                }
 
-                    contactRepository.save(contact); // sauvegarde le contact avant les interactions (besoin de son ID)
+                contactRepository.save(contact);
 
-                    for (GmailService.EchangeGmail echange : echanges) {
-                        enregistrerInteraction(contact, echange);
-                    }
-                } else {
-                    contactRepository.save(contact);
+                for (GmailService.EchangeGmail echange : echanges) {
+                    enregistrerInteraction(contact, echange);
                 }
 
                 nbSynchronises++;
             }
-        }
+
+            pageToken = (String) response.get("nextPageToken");
+        } while (pageToken != null);
 
         return nbSynchronises;
     }
@@ -112,7 +133,7 @@ public class GoogleContactsService {
             return null;
         }
 
-        Contact contact = contactRepository.findByGoogleContactId(resourceName)
+        Contact contact = contactRepository.findByGoogleContactIdAndUtilisateur(resourceName, utilisateur)
                 .orElse(new Contact());
 
         contact.setGoogleContactId(resourceName);
