@@ -13,7 +13,7 @@ target/
 .springBeans
 .sts4-cache
 .env
-
+k8s/backend.yaml
 ### IntelliJ IDEA ###
 .idea
 *.iws
@@ -32,3 +32,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Terraform ###
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/crash.log
+terraform/*.tfvars
