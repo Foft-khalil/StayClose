@@ -33,6 +33,15 @@ spring:
               - https://www.googleapis.com/auth/contacts.readonly
               - https://www.googleapis.com/auth/gmail.readonly
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
 logging:
   level:
     com.isi.keepintouch_backend: DEBUG
